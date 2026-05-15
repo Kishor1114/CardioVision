@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Results - CardioVision</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- RESET & BASICS --- */
+        :root {
+            --safe: #00e676;    /* Neon Green */
+            --risk: #ff3d00;    /* Neon Red */
+            --dark-bg: #0f172a;
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --text: #e2e8f0;
+            --primary: #4facfe;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+        body {
+            background-color: var(--dark-bg);
+            /* Dark Gradient Background */
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 100%, hsla(225,39%,30%,1) 0, transparent 50%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* --- STATUS CARD (The Top Box) --- */
+        .status-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            animation: slideDown 0.8s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Conditional Border Colors */
+        .status-card.risk-high { border-bottom: 4px solid var(--risk); }
+        .status-card.risk-low { border-bottom: 4px solid var(--safe); }
+
+        .status-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        /* Icon Animations */
+        .risk-high .status-icon { color: var(--risk); animation: pulse-red 2s infinite; }
+        .risk-low .status-icon { color: var(--safe); animation: float 3s infinite ease-in-out; }
+
+        h1 { font-size: 2.5rem; margin-bottom: 10px; color: white; }
+        .subtitle { color: #94a3b8; font-size: 1.1rem; }
+
+        /* --- METRICS GRID (The Two Models) --- */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .model-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            transition: transform 0.3s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .model-card:hover { transform: translateY(-5px); background: rgba(15, 23, 42, 0.8); }
+
+        .model-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+        }
+
+        .model-name { font-size: 1.2rem; font-weight: 600; color: #fff; }
+        
+        .accuracy-badge {
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.1);
+            color: #cbd5e1;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            color: #94a3b8;
+        }
+        .stat-val { color: #fff; font-weight: 600; }
+        
+        /* Text Colors for Predictions */
+        .pred-yes { color: var(--risk); text-shadow: 0 0 10px rgba(255, 61, 0, 0.4); }
+        .pred-no { color: var(--safe); text-shadow: 0 0 10px rgba(0, 230, 118, 0.4); }
+
+        /* --- PROGRESS BAR --- */
+        .progress-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1.5s ease-out;
+        }
+
+        /* --- CHART SECTION --- */
+        .chart-section {
+            background: var(--glass);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 40px;
+            border: 1px solid var(--glass-border);
+        }
+        .chart-section img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        /* --- RECOMMENDATIONS --- */
+        .rec-section {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.7));
+            border-radius: 20px;
+            padding: 35px;
+            border: 1px solid var(--glass-border);
+        }
+        .rec-title { 
+            margin-bottom: 20px; 
+            font-size: 1.5rem; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            color: white; 
+        }
+        .rec-list { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 20px; 
+            list-style: none; 
+        }
+        .rec-item {
+            background: rgba(255,255,255,0.03);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: 0.3s;
+        }
+        .rec-item:hover { background: rgba(255,255,255,0.06); }
+        .rec-item i { font-size: 1.5rem; color: #60a5fa; }
+        .rec-item span { font-size: 0.95rem; line-height: 1.4; color: #cbd5e1; }
+
+        /* --- BUTTON --- */
+        .back-btn {
+            display: block;
+            width: fit-content;
+            margin: 40px auto 0;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, var(--primary), #00c6ff);
+            color: #0f172a;
+            text-decoration: none;
+            font-weight: 700;
+            border-radius: 50px;
+            transition: 0.3s;
+            box-shadow: 0 0 20px rgba(79, 172, 254, 0.4);
+        }
+        .back-btn:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(79, 172, 254, 0.6); }
+
+        /* --- ANIMATIONS --- */
+        @keyframes slideDown { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes pulse-red { 0% { text-shadow: 0 0 0px var(--risk); } 50% { text-shadow: 0 0 20px var(--risk); transform: scale(1.1); } 100% { text-shadow: 0 0 0px var(--risk); } }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .metrics-grid { grid-template-columns: 1fr; }
+            .container { padding: 10px; }
+            .status-card { padding: 25px; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        {% if rf_pred == 'Yes' or lr_pred == 'Yes' %}
+            <div class="status-card risk-high">
+                <i class="fas fa-heart-crack status-icon"></i>
+                <h1>High Risk Detected</h1>
+                <p class="subtitle">Our AI models have detected potential cardiovascular indicators.</p>
+            </div>
+        {% else %}
+            <div class="status-card risk-low">
+                <i class="fas fa-shield-heart status-icon"></i>
+                <h1>You Are Safe</h1>
+                <p class="subtitle">Great news! No cardiovascular risk was detected.</p>
+            </div>
+        {% endif %}
+
+        <div class="metrics-grid">
+            
+            <div class="model-card">
+                <div class="model-header">
+                    <span class="model-name">Random Forest</span>
+                    <span class="accuracy-badge">Acc: {{ rf_acc }}%</span>
+                </div>
+                
+                <div class="stat-row">
+                    <span>Prediction</span>
+                    <span class="stat-val {{ 'pred-yes' if rf_pred=='Yes' else 'pred-no' }}">
+                        {{ rf_pred }}
+                    </span>
+                </div>
+
+                <div class="stat-row">
+                    <span>Confidence</span>
+                    <span class="stat-val">{{ rf_prob }}%</span>
+                </div>
+                
+                <div class="progress-bg">
+                    <div class="progress-fill" 
+                         style="width: {{ rf_prob }}%; background: {{ '#ff3d00' if rf_pred=='Yes' else '#00e676' }};">
+                    </div>
+                </div>
+            </div>
+
+            <div class="model-card">
+                <div class="model-header">
+                    <span class="model-name">Logistic Regression</span>
+                    <span class="accuracy-badge">Acc: {{ lr_acc }}%</span>
+                </div>
+                
+                <div class="stat-row">
+                    <span>Prediction</span>
+                    <span class="stat-val {{ 'pred-yes' if lr_pred=='Yes' else 'pred-no' }}">
+                        {{ lr_pred }}
+                    </span>
+                </div>
+
+                <div class="stat-row">
+                    <span>Confidence</span>
+                    <span class="stat-val">{{ lr_prob }}%</span>
+                </div>
+
+                <div class="progress-bg">
+                    <div class="progress-fill" 
+                         style="width: {{ lr_prob }}%; background: {{ '#ff3d00' if lr_pred=='Yes' else '#00e676' }};">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <h2 style="margin-bottom: 20px; color:white;">Model Accuracy Comparison</h2>
+            <img src="{{ url_for('static', filename=chart) }}" alt="Accuracy Chart">
+        </div>
+
+        <div class="rec-section">
+            <div class="rec-title">
+                <i class="fas fa-user-md"></i>
+                Health Recommendations
+            </div>
+
+            <ul class="rec-list">
+                {% if rf_pred == 'Yes' or lr_pred == 'Yes' %}
+                    <li class="rec-item">
+                        <i class="fas fa-stethoscope"></i>
+                        <span><strong>Consult a Doctor:</strong> Schedule a preventive screening immediately.</span>
+                    </li>
+                    <li class="rec-item">
+                        <i class="fas fa-utensils"></i>
+                        <span><strong>Diet Control:</strong> Reduce sodium (salt) and saturated fats.</span>
+                    </li>
+                    <li class="rec-item">
+                        <i class="fas fa-person-running"></i>
+                        <span><strong>Exercise:</strong> Aim for 30 mins of moderate cardio daily.</span>
+                    </li>
+                {% else %}
+                    <li class="rec-item">
+                        <i class="fas fa-apple-whole"></i>
+                        <span><strong>Keep it up:</strong> Maintain your current healthy diet.</span>
+                    </li>
+                    <li class="rec-item">
+                        <i class="fas fa-ban-smoking"></i>
+                        <span><strong>Avoid Vices:</strong> Stay away from smoking and excessive alcohol.</span>
+                    </li>
+                    <li class="rec-item">
+                        <i class="fas fa-calendar-check"></i>
+                        <span><strong>Routine:</strong> Get a general health checkup once a year.</span>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <a href="/" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Make Another Prediction
+        </a>
+
+    </div>
+
+</body>
+</html>

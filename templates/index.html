@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioVision - AI Heart Risk Predictor</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="icon" href="{{ url_for('static', filename='heart_icon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        :root {
+            --primary: #4facfe;
+            --secondary: #00f2fe;
+            --accent: #ff4b6b;
+            --dark-bg: #0f172a;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+        body {
+            background-color: var(--dark-bg);
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Background Shapes */
+        .blob {
+            position: absolute;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.6;
+            animation: float 10s infinite ease-in-out;
+        }
+        .blob-1 { top: -10%; left: -10%; width: 500px; height: 500px; background: purple; animation-delay: 0s; }
+        .blob-2 { bottom: -10%; right: -10%; width: 400px; height: 400px; background: blue; animation-delay: 5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, 20px); }
+        }
+
+        /* Main Layout */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+            padding: 40px 0;
+        }
+
+        /* Left Side: Hero Text */
+        .hero-section {
+            padding-right: 20px;
+            animation: slideInLeft 1s ease;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .heart-icon {
+            font-size: 2.5rem;
+            color: var(--accent);
+            animation: heartbeat 1.5s infinite;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .hero-section p {
+            font-size: 1.1rem;
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 30px;
+        }
+        .stat-item h3 { font-size: 1.5rem; color: var(--secondary); }
+        .stat-item span { font-size: 0.9rem; color: #64748b; }
+
+        /* Right Side: The Form */
+        .form-wrapper {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: slideInRight 1s ease;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .full-width { grid-column: span 2; }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary);
+            font-size: 1rem;
+            pointer-events: none;
+            transition: 0.3s;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px 12px 45px; /* Space for icon */
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s ease;
+            appearance: none; /* Removes default arrow on select */
+        }
+
+        input:focus, select:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        input:focus + i, select:focus + i {
+            color: var(--primary);
+        }
+
+        /* Submit Button */
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            color: #000;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        button:active { transform: scale(0.98); }
+
+        /* Footer */
+        .footer-text {
+            grid-column: span 2;
+            text-align: center;
+            font-size: 0.8rem;
+            margin-top: 15px;
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* Animations */
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.3); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+        }
+
+        @keyframes slideInLeft { from { opacity: 0; transform: translateX(-50px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; gap: 30px; }
+            .hero-section { text-align: center; padding: 0; }
+            .brand { justify-content: center; }
+            .stats { justify-content: center; }
+            h1 { font-size: 2.5rem; }
+        }
+        
+        @media (max-width: 500px) {
+            form { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+        }
+
+        /* Loading Spinner Class */
+        .loader {
+            border: 3px solid rgba(0,0,0,0.1);
+            border-left-color: #000;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="container">
+        
+        <div class="hero-section">
+            <div class="brand">
+                <i class="fas fa-heartbeat heart-icon"></i>
+                <h2>CardioVision</h2>
+            </div>
+            <h1>AI-Powered<br>Heart Prediction</h1>
+            <p>Harnessing the power of Machine Learning to analyze your vitals and assess cardiovascular risk in seconds. Fast, accurate, and easy to use.</p>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <h3>95%</h3>
+                    <span>Accuracy</span>
+                </div>
+                <div class="stat-item">
+                    <h3>2s</h3>
+                    <span>Analysis Time</span>
+                </div>
+                <div class="stat-item">
+                    <h3>24/7</h3>
+                    <span>Availability</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-wrapper">
+            <form action="/predict" method="POST" id="predictForm">
+                
+                <div class="input-group full-width">
+                    <label>Age (Years)</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user-clock"></i>
+                        <input type="number" name="age" placeholder="e.g. 45" required min="1" max="120">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Height (cm)</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-ruler-vertical"></i>
+                        <input type="number" name="height" placeholder="e.g. 175" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Weight (kg)</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-weight"></i>
+                        <input type="number" name="weight" placeholder="e.g. 70" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Systolic BP (High)</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-heart-pulse"></i>
+                        <input type="number" name="ap_hi" placeholder="e.g. 120" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Diastolic BP (Low)</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-heart-crack"></i>
+                        <input type="number" name="ap_lo" placeholder="e.g. 80" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Cholesterol Level</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-droplet"></i>
+                        <select name="cholesterol" required>
+                            <option value="" disabled selected>Select Level</option>
+                            <option value="1">Normal</option>
+                            <option value="2">Above Normal</option>
+                            <option value="3">Well Above Normal</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Glucose Level</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-cube"></i>
+                        <select name="gluc" required>
+                            <option value="" disabled selected>Select Level</option>
+                            <option value="1">Normal</option>
+                            <option value="2">Above Normal</option>
+                            <option value="3">Well Above Normal</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Do you smoke?</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-smoking"></i>
+                        <select name="smoke" required>
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Alcohol intake?</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-wine-glass-alt"></i>
+                        <select name="alco" required>
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group full-width">
+                    <label>Physical Activity?</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-running"></i>
+                        <select name="active" required>
+                            <option value="1">Yes, Active</option>
+                            <option value="0">No, Sedentary</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="full-width" id="submitBtn">
+                    <span id="btnText">Analyze Risk</span>
+                    <div class="loader" id="loader"></div>
+                </button>
+
+                <div class="footer-text">
+                    © 2025 CardioVision | Created by Kishor & Kedar
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Add simple loading state
+        const form = document.getElementById('predictForm');
+        const btn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const loader = document.getElementById('loader');
+
+        form.addEventListener('submit', function() {
+            btnText.style.display = 'none';
+            loader.style.display = 'block';
+            btn.style.opacity = '0.8';
+            btn.style.pointerEvents = 'none'; // Prevent double click
+        });
+    </script>
+</body>
+</html>

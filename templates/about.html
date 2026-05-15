@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>About | CardioVision</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <style>
+    body {
+      background: linear-gradient(120deg, #1e3c72, #2a5298);
+      color: white;
+      font-family: 'Poppins', sans-serif;
+      padding: 60px 80px;
+    }
+    h1 {
+      text-align: center;
+      font-size: 2em;
+      text-shadow: 0 0 10px rgba(0,255,255,0.5);
+    }
+    .content {
+      max-width: 800px;
+      margin: 40px auto;
+      line-height: 1.6em;
+      font-size: 1.05em;
+    }
+    .tech {
+      margin-top: 25px;
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+    }
+    .tech div {
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 10px 20px;
+      margin: 10px;
+      box-shadow: 0 0 10px rgba(0,255,255,0.2);
+    }
+  </style>
+</head>
+<body>
+  <h1>About CardioVision</h1>
+  <div class="content">
+    <p>CardioVision is an AI-powered web application that predicts the risk of cardiovascular disease using two models — Random Forest and Logistic Regression.</p>
+    <p>The project combines Machine Learning, Flask, and responsive web design to create a user-friendly diagnostic support tool for heart health awareness.</p>
+    
+    <div class="tech">
+      <div>Python</div>
+      <div>Flask</div>
+      <div>Scikit-Learn</div>
+      <div>Matplotlib</div>
+      <div>HTML5</div>
+      <div>CSS3</div>
+    </div>
+    
+    <p style="text-align:center; margin-top:40px;">Developed by <b>Kishor Kedar</b> 💙</p>
+  </div>
+</body>
+</html>

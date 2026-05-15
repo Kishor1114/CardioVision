@@ -1,0 +1,240 @@
+/* =====================================================
+   CardioVision - Final Styling by ChatGPT x Kishor Rigved
+   Futuristic AI Health Theme
+===================================================== */
+
+/* === GENERAL RESET === */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* === BODY BACKGROUND === */
+body {
+  background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #00c6ff);
+  background-size: 400% 400%;
+  animation: gradientFlow 12s ease infinite;
+  color: white;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Gradient Animation */
+@keyframes gradientFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* === NAVBAR === */
+nav {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 40px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+}
+
+nav h2 {
+  color: #00eaff;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 25px;
+  transition: 0.3s;
+  font-weight: 500;
+}
+
+nav a:hover {
+  color: #00eaff;
+  text-shadow: 0 0 10px #00eaff;
+}
+
+/* === HERO SECTION === */
+.hero {
+  text-align: center;
+  margin-top: 120px;
+  animation: fadeIn 1.5s ease;
+}
+
+.hero h1 {
+  font-size: 2.8em;
+  letter-spacing: 1px;
+  text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+  animation: glowPulse 3s ease-in-out infinite;
+}
+
+.hero p {
+  font-size: 1.1em;
+  color: #d7f7ff;
+}
+
+@keyframes glowPulse {
+  0%, 100% { text-shadow: 0 0 10px #00eaff, 0 0 20px #00eaff; }
+  50% { text-shadow: 0 0 30px #00eaff, 0 0 60px #00eaff; }
+}
+
+/* Animated Heart */
+.heart {
+  font-size: 3em;
+  color: #ff3366;
+  animation: pulse 1.4s infinite;
+  margin-bottom: 10px;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); text-shadow: 0 0 10px #ff477e; }
+  50% { transform: scale(1.2); text-shadow: 0 0 25px #ff477e; }
+  100% { transform: scale(1); text-shadow: 0 0 10px #ff477e; }
+}
+
+/* === GLASS FORM CARD === */
+.form-card {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 20px;
+  padding: 35px 40px;
+  width: 90%;
+  max-width: 430px;
+  margin: 50px auto;
+  box-shadow: 0 0 30px rgba(0, 255, 255, 0.3), inset 0 0 10px rgba(255, 255, 255, 0.2);
+  animation: floatCard 4s ease-in-out infinite alternate, fadeInUp 1.8s ease;
+}
+
+@keyframes floatCard {
+  from { transform: translateY(0); }
+  to { transform: translateY(-15px); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === FORM INPUTS === */
+label {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.95em;
+  color: #e3f8ff;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 0.95em;
+  outline: none;
+  transition: 0.3s;
+}
+
+input:focus {
+  box-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* === BUTTON STYLE === */
+button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1em;
+  font-weight: bold;
+  color: white;
+  background: linear-gradient(135deg, #00c6ff, #0072ff);
+  cursor: pointer;
+  transition: 0.3s;
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 30px rgba(0, 255, 255, 0.6);
+  background: linear-gradient(135deg, #0072ff, #00c6ff);
+}
+
+/* Ripple Animation */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  transform: scale(0);
+  animation: ripple 0.6s linear;
+}
+@keyframes ripple {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* === FOOTER === */
+footer {
+  text-align: center;
+  padding: 25px 0 40px 0;
+  font-size: 0.9em;
+  color: #c2f7ff;
+  opacity: 0.85;
+  animation: fadeIn 3s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* === SCROLL INDICATOR === */
+.scroll-indicator {
+  text-align: center;
+  font-size: 0.9em;
+  color: #b3ecff;
+  margin-bottom: 30px;
+  animation: fadeScroll 2s infinite;
+}
+@keyframes fadeScroll {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(5px); }
+}
+
+/* === FLOATING CIRCLES BG === */
+.circle {
+  position: fixed;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(5px);
+  animation: move 15s linear infinite;
+  z-index: 0;
+}
+.circle:nth-child(1) { width: 80px; height: 80px; top: 10%; left: 15%; animation-delay: 0s; }
+.circle:nth-child(2) { width: 100px; height: 100px; top: 70%; left: 80%; animation-delay: 3s; }
+.circle:nth-child(3) { width: 60px; height: 60px; top: 80%; left: 30%; animation-delay: 6s; }
+
+@keyframes move {
+  from { transform: translateY(0) rotate(0deg); }
+  to { transform: translateY(-100px) rotate(360deg); }
+}
+
+/* === RESPONSIVENESS === */
+@media (max-width: 480px) {
+  nav { padding: 10px 20px; }
+  .hero h1 { font-size: 2.2em; }
+  .form-card { padding: 25px; width: 85%; }
+  .scroll-indicator { margin-bottom: 20px; }
+}
